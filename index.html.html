@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新企畫風格預測 | NEW PROJECT PREDICTION 2027</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Playfair Display (襯線), Noto Serif TC (思源宋體), Noto Sans TC (思源黑體細體) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        serif: ['"Playfair Display"', '"Noto Serif TC"', 'serif'],
+                    },
+                    colors: {
+                        ice: {
+                            50: '#F7F8FC',
+                            100: '#EEF1FA',
+                            200: '#E2E7F5',
+                            300: '#CFD8EE',
+                        },
+                        royal: {
+                            DEFAULT: '#1C2B99',
+                            dark: '#142075',
+                            light: '#3B4CC0',
+                        },
+                        periwinkle: {
+                            light: '#9AB0F2',
+                            DEFAULT: '#8FA3E8',
+                            dark: '#6D82D4',
+                        },
+                        twitch: '#9146FF',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 圖一風格：柔和冰藍灰白底色 + 極細點陣網格紋理 */
+        body {
+            background-color: #EEF1FA;
+            background-image: 
+                radial-gradient(rgba(28, 43, 153, 0.14) 1px, transparent 1px),
+                linear-gradient(to right, rgba(28, 43, 153, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(28, 43, 153, 0.03) 1px, transparent 1px);
+            background-size: 24px 24px, 48px 48px, 48px 48px;
+            color: #1E293B;
+        }
+
+        /* 西幻風格飾條：精緻古典雙線與星鑽邊框 */
+        .fantasy-divider {
+            position: relative;
+            height: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .fantasy-divider::before,
+        .fantasy-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(28, 43, 153, 0.45));
+        }
+        .fantasy-divider::after {
+            background: linear-gradient(90deg, rgba(28, 43, 153, 0.45), transparent);
+        }
+
+        /* 郵票鋸齒邊框質感 */
+        .stamp-box {
+            background: #FFFFFF;
+            padding: 10px;
+            background-image: radial-gradient(circle at 0 50%, transparent 4px, #FFFFFF 4.5px),
+                              radial-gradient(circle at 100% 50%, transparent 4px, #FFFFFF 4.5px);
+            box-shadow: 0 10px 30px -5px rgba(28, 43, 153, 0.09);
+            border: 1px solid rgba(28, 43, 153, 0.12);
+        }
+
+        /* 圖二風格：橫式鋸齒票根卡 */
+        .ticket-card {
+            position: relative;
+            background: #FFFFFF;
+            border: 1px solid rgba(28, 43, 153, 0.22);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+            box-shadow: 0 6px 20px -6px rgba(28, 43, 153, 0.12);
+        }
+
+        .ticket-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px -8px rgba(28, 43, 153, 0.2);
+            border-color: rgba(28, 43, 153, 0.45);
+        }
+
+        .ticket-card.selected {
+            transform: translateY(-5px);
+            border: 1.5px solid #1C2B99;
+            box-shadow: 0 0 0 3px rgba(28, 43, 153, 0.12), 0 16px 32px -8px rgba(28, 43, 153, 0.25);
+        }
+
+        /* 左側存根柔霧藍紫底色 */
+        .ticket-stub {
+            background-color: #9AB0F2;
+            position: relative;
+            transition: background-color 0.3s ease;
+        }
+
+        .ticket-card.selected .ticket-stub {
+            background-color: #1C2B99;
+        }
+
+        /* 左側邊緣白色半圓鋸齒孔洞 */
+        .ticket-stub-scallops {
+            background-image: radial-gradient(circle at 0px 10px, #EEF1FA 5px, transparent 5.5px);
+            background-size: 12px 20px;
+            background-repeat: repeat-y;
+        }
+
+        /* 虛線撕裂分隔線 */
+        .ticket-perforation {
+            border-right: 1.5px dashed rgba(28, 43, 153, 0.3);
+        }
+
+        /* 選中印章動畫 */
+        @keyframes stampIn {
+            0% { transform: scale(1.6) rotate(-12deg); opacity: 0; }
+            100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+        }
+        .selected-stamp {
+            animation: stampIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Accordion 平滑展開 */
+        .accordion-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.3s ease-out;
+        }
+        .accordion-item.open .accordion-content {
+            grid-template-rows: 1fr;
+        }
+        .accordion-inner {
+            overflow: hidden;
+        }
+        .accordion-item.open .accordion-icon {
+            transform: rotate(45deg);
+        }
+
+        /* 細曲線背景裝飾 */
+        .bg-curve {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.45;
+        }
+    </style>
+</head>
+<body class="min-h-screen relative antialiased selection:bg-royal selection:text-white">
+
+    <!-- 背景裝飾：圖一風皇家藍細曲線與四角星芒 SVG -->
+    <svg class="bg-curve top-0 left-0 w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <path d="M-80,180 C220,60 420,380 780,220 C1120,70 1280,280 1520,160" fill="none" stroke="#1C2B99" stroke-width="0.9" stroke-opacity="0.35"/>
+        <path d="M-40,720 C310,560 580,820 960,640 C1240,510 1380,710 1520,620" fill="none" stroke="#1C2B99" stroke-width="0.7" stroke-opacity="0.25"/>
+        <circle cx="180" cy="240" r="140" fill="none" stroke="#1C2B99" stroke-width="0.6" stroke-dasharray="4 6" stroke-opacity="0.25"/>
+        <circle cx="1290" cy="610" r="190" fill="none" stroke="#1C2B99" stroke-width="0.6" stroke-opacity="0.2"/>
+    </svg>
+
+    <!-- 四角星芒裝飾點綴 -->
+    <div class="fixed top-20 right-[8%] text-royal/30 pointer-events-none select-none text-3xl font-serif z-0">✦</div>
+    <div class="fixed top-[42%] left-[4%] text-royal/25 pointer-events-none select-none text-2xl font-serif z-0">✦</div>
+    <div class="fixed bottom-24 right-[6%] text-royal/20 pointer-events-none select-none text-4xl font-serif z-0">✦</div>
+
+    <!-- 頂部社群小圖示列 (Top Social Bar) -->
+    <nav class="sticky top-0 z-40 w-full bg-white/70 backdrop-blur-md border-b border-royal/15 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <span class="text-royal text-sm font-serif">✦</span>
+                <span class="font-serif italic text-xs sm:text-sm tracking-[0.18em] text-royal uppercase font-medium">
+                    AKIKO // 2027 Prediction
+                </span>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <!-- Twitch 頻道圖示按鈕 -->
+                <a href="https://www.twitch.tv/akiko_vtuber" target="_blank" rel="noopener noreferrer"
+                   title="前往 Akiko 的 Twitch 頻道" aria-label="Twitch"
+                   class="group flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ice-50/90 border border-royal/20 text-royal hover:bg-twitch hover:border-twitch hover:text-white transition-all shadow-sm">
+                    <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/>
+                    </svg>
+                    <span class="text-xs font-medium hidden sm:inline">Twitch</span>
+                </a>
+
+                <!-- Discord 頻道圖示按鈕 -->
+                <a href="https://discord.gg/Zx98BXADda" target="_blank" rel="noopener noreferrer"
+                   title="加入 Discord 頻道" aria-label="Discord"
+                   class="group flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ice-50/90 border border-royal/20 text-royal hover:bg-[#5865F2] hover:border-[#5865F2] hover:text-white transition-all shadow-sm">
+                    <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                    </svg>
+                    <span class="text-xs font-medium hidden sm:inline">Discord</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主內容容器 -->
+    <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+
+        <!-- 1. 雜誌編輯風頁首 (Hero Header) -->
+        <header class="text-center mb-12 relative">
+            <!-- 上方裝飾小標籤 -->
+            <div class="inline-flex items-center gap-3 mb-4">
+                <span class="h-[1px] w-8 bg-royal/40"></span>
+                <span class="font-serif italic text-royal text-xs sm:text-sm tracking-[0.22em] uppercase">
+                    New Project Prediction // 2027
+                </span>
+                <span class="h-[1px] w-8 bg-royal/40"></span>
+            </div>
+
+            <!-- 主標題 -->
+            <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-royal tracking-wide mb-3">
+                新企畫風格預測
+            </h1>
+            <p class="font-sans font-light text-slate-600 text-sm sm:text-base tracking-widest uppercase mb-8">
+                Aesthetic & Style Voting Campaign
+            </p>
+
+            <!-- 2. 即時倒數計時器 (2027/01/10) -->
+            <div class="inline-block bg-white/80 backdrop-blur-sm border border-royal/20 px-5 sm:px-8 py-4 shadow-sm relative">
+                <!-- 西幻風古典星鑽飾條 -->
+                <div class="fantasy-divider absolute -top-2 left-1/2 -translate-x-1/2 w-28 pointer-events-none">
+                    <span class="px-2 text-royal text-xs font-serif">✦</span>
+                </div>
+
+                <p class="text-[11px] font-serif italic tracking-[0.2em] text-royal/80 mb-3 uppercase">
+                    Countdown to 2027.01.10
+                </p>
+                <div class="flex items-center justify-center gap-2 sm:gap-4" id="countdown">
+                    <div class="flex flex-col items-center min-w-[54px] sm:min-w-[68px]">
+                        <span id="cd-days" class="font-serif text-2xl sm:text-3xl font-bold text-royal leading-none">00</span>
+                        <span class="text-[10px] font-light text-slate-500 mt-1 tracking-wider">日 DAYS</span>
+                    </div>
+                    <span class="font-serif text-royal/40 text-xl -mt-3">:</span>
+                    <div class="flex flex-col items-center min-w-[54px] sm:min-w-[68px]">
+                        <span id="cd-hours" class="font-serif text-2xl sm:text-3xl font-bold text-royal leading-none">00</span>
+                        <span class="text-[10px] font-light text-slate-500 mt-1 tracking-wider">時 HRS</span>
+                    </div>
+                    <span class="font-serif text-royal/40 text-xl -mt-3">:</span>
+                    <div class="flex flex-col items-center min-w-[54px] sm:min-w-[68px]">
+                        <span id="cd-mins" class="font-serif text-2xl sm:text-3xl font-bold text-royal leading-none">00</span>
+                        <span class="text-[10px] font-light text-slate-500 mt-1 tracking-wider">分 MINS</span>
+                    </div>
+                    <span class="font-serif text-royal/40 text-xl -mt-3">:</span>
+                    <div class="flex flex-col items-center min-w-[54px] sm:min-w-[68px]">
+                        <span id="cd-secs" class="font-serif text-2xl sm:text-3xl font-bold text-royal leading-none">00</span>
+                        <span class="text-[10px] font-light text-slate-500 mt-1 tracking-wider">秒 SECS</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 3. 活動說明與獎品 Icon 區 (西幻雕花角飾 & 郵票風) -->
+        <section class="mb-14 relative max-w-4xl mx-auto">
+            <div class="stamp-box relative rounded-sm p-6 sm:p-8">
+                <!-- 左上與右下西幻風捲草角飾 SVG -->
+                <svg class="hidden sm:block absolute -top-1.5 -left-1.5 w-10 h-10 text-royal/55 pointer-events-none" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2">
+                    <path d="M2 22V6a4 4 0 014-4h16" stroke-linecap="round"/>
+                    <path d="M6 18V8a2 2 0 012-2h10" stroke-linecap="round" opacity="0.6"/>
+                    <path d="M2 2l5 5M7 3l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3z" fill="currentColor" stroke="none"/>
+                </svg>
+                <svg class="hidden sm:block absolute -bottom-1.5 -right-1.5 w-10 h-10 text-royal/55 pointer-events-none rotate-180" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2">
+                    <path d="M2 22V6a4 4 0 014-4h16" stroke-linecap="round"/>
+                    <path d="M6 18V8a2 2 0 012-2h10" stroke-linecap="round" opacity="0.6"/>
+                    <path d="M2 2l5 5M7 3l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3z" fill="currentColor" stroke="none"/>
+                </svg>
+
+                <!-- 右上四角星芒 ✦ ✧ 向量裝飾 (取代原迴紋針) -->
+                <svg class="absolute -top-4 right-7 w-9 h-9 text-royal/70 pointer-events-none" viewBox="0 0 36 36" fill="none">
+                    <path d="M18 3L20.8 14.2L32 17L20.8 19.8L18 31L15.2 19.8L4 17L15.2 14.2L18 3Z" fill="currentColor"/>
+                    <path d="M28 5L29 8.5L32.5 9.5L29 10.5L28 14L27 10.5L23.5 9.5L27 8.5L28 5Z" stroke="currentColor" stroke-width="1.1"/>
+                </svg>
+
+                <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                    <!-- 活動說明文字 -->
+                    <div class="md:w-1/2 space-y-2 text-center md:text-left">
+                        <div class="inline-flex items-center gap-1.5 text-royal font-serif italic text-xs tracking-widest uppercase">
+                            <span>✦</span> Campaign Information
+                        </div>
+                        <h2 class="font-serif text-lg sm:text-xl font-bold text-royal">
+                            參與預測・周邊抽獎活動
+                        </h2>
+                        <p class="font-sans font-light text-sm text-slate-700 leading-relaxed">
+                            參加新企畫風格預測正確者，即有機會抽中好禮！開獎時間為新企畫登場後的第一場直播，敬請期待！
+                        </p>
+                        <div class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 bg-royal/5 border border-royal/25 rounded-sm text-xs font-medium text-royal">
+                            <span>✧</span>
+                            <span>凡參加預測者，皆可獲得電子桌布一份</span>
+                        </div>
+                    </div>
+
+                    <!-- 虛線分隔 -->
+                    <div class="hidden md:block h-28 w-[1px] border-r border-dashed border-royal/25"></div>
+
+                    <!-- 獎品 Icon 展示區 -->
+                    <div class="md:w-1/2 w-full">
+                        <p class="text-[11px] font-serif italic text-royal/70 text-center md:text-left tracking-widest uppercase mb-3">
+                            Giveaway Prizes
+                        </p>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <!-- 插畫立牌 x3 -->
+                            <div class="bg-ice-50 border border-royal/15 rounded-sm p-2.5 text-center hover:border-royal/40 transition-colors">
+                                <div class="w-9 h-9 mx-auto mb-1 flex items-center justify-center text-royal">
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
+                                        <rect x="6" y="3" width="12" height="14" rx="1.5"/>
+                                        <path stroke-linecap="round" d="M12 7l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2z"/>
+                                        <ellipse cx="12" cy="19.5" rx="7" ry="1.8"/>
+                                    </svg>
+                                </div>
+                                <div class="text-[11px] font-medium text-royal">插畫立牌</div>
+                                <div class="font-serif text-sm font-bold text-royal-dark">x 3</div>
+                            </div>
+
+                            <!-- Q版鑰匙圈 x3 -->
+                            <div class="bg-ice-50 border border-royal/15 rounded-sm p-2.5 text-center hover:border-royal/40 transition-colors">
+                                <div class="w-9 h-9 mx-auto mb-1 flex items-center justify-center text-royal">
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
+                                        <circle cx="12" cy="6" r="2.8"/>
+                                        <path stroke-linecap="round" d="M12 8.8v3"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 11.8l4.5 4.2-4.5 5.2-4.5-5.2L12 11.8z"/>
+                                    </svg>
+                                </div>
+                                <div class="text-[11px] font-medium text-royal">Q版鑰匙圈</div>
+                                <div class="font-serif text-sm font-bold text-royal-dark">x 3</div>
+                            </div>
+
+                            <!-- Q版插畫貼紙 x5 -->
+                            <div class="bg-ice-50 border border-royal/15 rounded-sm p-2.5 text-center hover:border-royal/40 transition-colors">
+                                <div class="w-9 h-9 mx-auto mb-1 flex items-center justify-center text-royal">
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V8l-5-5z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 3v5h5"/>
+                                        <path stroke-linecap="round" d="M10 13l.8 1.6 1.7.4-1.3 1.2.3 1.8L10 17l-1.5 1 .3-1.8-1.3-1.2 1.7-.4L10 13z"/>
+                                    </svg>
+                                </div>
+                                <div class="text-[11px] font-medium text-royal leading-tight">Q版插畫貼紙</div>
+                                <div class="font-serif text-sm font-bold text-royal-dark">x 5</div>
+                            </div>
+
+                            <!-- 透卡 x5 -->
+                            <div class="bg-ice-50 border border-royal/15 rounded-sm p-2.5 text-center hover:border-royal/40 transition-colors">
+                                <div class="w-9 h-9 mx-auto mb-1 flex items-center justify-center text-royal">
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
+                                        <rect x="5" y="4" width="14" height="16" rx="2" stroke-dasharray="2.5 1.5"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 15l7-7M10 9l.8 1.6 1.6.8-1.6.8L10 13.8l-.8-1.6-1.6-.8 1.6-.8L10 9z"/>
+                                    </svg>
+                                </div>
+                                <div class="text-[11px] font-medium text-royal">透卡</div>
+                                <div class="font-serif text-sm font-bold text-royal-dark">x 5</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 主要互動區 (投票與表單，完成後切換為憑證) -->
+        <div id="main-voting-flow">
+
+            <!-- 4. 四張票卡投票區 (參考圖二橫式鋸齒票根設計) -->
+            <section class="mb-14" aria-label="選擇預測風格票卡">
+                <div class="flex items-end justify-between mb-6 border-b border-royal/20 pb-2.5">
+                    <div>
+                        <span class="font-serif italic text-xs tracking-widest text-royal/70 uppercase block">Step 01</span>
+                        <h2 class="font-serif text-xl sm:text-2xl font-bold text-royal">請選擇一張預測票卡</h2>
+                    </div>
+                    <span class="text-xs font-light text-slate-500">單選・點擊票卡即可選擇</span>
+                </div>
+
+                <!-- 桌面版 2x2 排列，手機版單欄 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="ticket-grid">
+
+                    <!-- 票卡 01: JK辣妹 -->
+                    <div role="button" tabindex="0" data-id="01" data-title="JK辣妹" data-sub="Gyaru / Pop / Street"
+                         class="ticket-card flex rounded-sm overflow-hidden cursor-pointer select-none min-h-[156px]">
+                        <!-- 左側柔霧藍紫存根區 + 鋸齒 + 條碼 -->
+                        <div class="ticket-stub ticket-stub-scallops ticket-perforation w-[92px] sm:w-[104px] shrink-0 flex flex-col items-center justify-between py-4 px-2 text-white">
+                            <span class="font-serif text-[10px] tracking-widest opacity-90">NO.01</span>
+                            <!-- 垂直條碼 SVG -->
+                            <svg class="w-12 h-20 opacity-90" viewBox="0 0 40 80" fill="currentColor">
+                                <rect x="0" y="0" width="40" height="3"/>
+                                <rect x="0" y="6" width="40" height="1.5"/>
+                                <rect x="0" y="10" width="40" height="4"/>
+                                <rect x="0" y="17" width="40" height="2"/>
+                                <rect x="0" y="22" width="40" height="1"/>
+                                <rect x="0" y="26" width="40" height="5"/>
+                                <rect x="0" y="34" width="40" height="2"/>
+                                <rect x="0" y="39" width="40" height="1.5"/>
+                                <rect x="0" y="43" width="40" height="3.5"/>
+                                <rect x="0" y="50" width="40" height="1.5"/>
+                                <rect x="0" y="54" width="40" height="4"/>
+                                <rect x="0" y="61" width="40" height="2"/>
+                                <rect x="0" y="66" width="40" height="1.5"/>
+                                <rect x="0" y="70" width="40" height="4"/>
+                                <rect x="0" y="77" width="40" height="2"/>
+                            </svg>
+                            <span class="font-mono text-[8px] tracking-widest opacity-75">2027-JK</span>
+                        </div>
+
+                        <!-- 右側主票面 -->
+                        <div class="flex-1 p-5 sm:p-6 relative flex flex-col justify-between bg-white">
+                            <!-- 背景幾何星號與引號裝飾 (圖二元素) -->
+                            <span class="absolute top-2 right-4 font-serif text-4xl text-periwinkle/25 pointer-events-none leading-none">“</span>
+                            <span class="absolute bottom-2 left-3 text-royal/15 text-2xl font-light pointer-events-none">*</span>
+
+                            <!-- 選中印章 -->
+                            <div class="selected-badge hidden selected-stamp absolute top-3 right-3 border border-royal text-royal bg-ice-50/90 px-2.5 py-0.5 text-[11px] font-serif font-bold tracking-wider">
+                                ✓ 已選擇
+                            </div>
+
+                            <div class="flex items-start justify-between gap-3 pr-2">
+                                <div>
+                                    <p class="font-serif italic text-[11px] text-periwinkle-dark tracking-widest uppercase mb-1">
+                                        Gyaru / Pop / Street
+                                    </p>
+                                    <h3 class="font-sans font-light text-2xl sm:text-[26px] text-royal tracking-[0.14em]">
+                                        JK辣妹
+                                    </h3>
+                                </div>
+
+                                <!-- 情境 SVG Icon (領結 / 閃亮愛心 / 手機吊飾) -->
+                                <div class="w-12 h-12 rounded-full bg-ice-50 border border-royal/15 flex items-center justify-center shrink-0 text-royal">
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10.5c-2.5-3.5-7-2.5-7 .5s4.5 3.5 7 0zm0 0c2.5-3.5 7-2.5 7 .5s-4.5 3.5-7 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10.5l-2.5 7M12 10.5l2.5 7"/>
+                                        <circle cx="12" cy="10.5" r="1.2" fill="currentColor"/>
+                                        <path stroke-linecap="round" d="M19 4l.5 1.5L21 6l-1.5.5L19 8l-.5-1.5L17 6l1.5-.5L19 4z"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="pt-3 mt-3 border-t border-royal/10 flex items-center justify-between text-[10px] font-light text-slate-400 tracking-wider">
+                                <span>SCHOOL / Y2K / RIBBON</span>
+                                <span class="font-serif italic text-royal/60">Admit One</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 票卡 02: 西幻唯美 -->
+                    <div role="button" tabindex="0" data-id="02" data-title="西幻唯美" data-sub="Fantasy / Royal / Ethereal"
+                         class="ticket-card flex rounded-sm overflow-hidden cursor-pointer select-none min-h-[156px]">
+                        <div class="ticket-stub ticket-stub-scallops ticket-perforation w-[92px] sm:w-[104px] shrink-0 flex flex-col items-center justify-between py-4 px-2 text-white">
+                            <span class="font-serif text-[10px] tracking-widest opacity-90">NO.02</span>
+                            <svg class="w-12 h-20 opacity-90" viewBox="0 0 40 80" fill="currentColor">
+                                <rect x="0" y="0" width="40" height="2"/>
+                                <rect x="0" y="5" width="40" height="4"/>
+                                <rect x="0" y="12" width="40" height="1.5"/>
+                                <rect x="0" y="16" width="40" height="3"/>
+                                <rect x="0" y="22" width="40" height="1.5"/>
+                                <rect x="0" y="27" width="40" height="4.5"/>
+                                <rect x="0" y="34" width="40" height="1.5"/>
+                                <rect x="0" y="38" width="40" height="3"/>
+                                <rect x="0" y="44" width="40" height="2"/>
+                                <rect x="0" y="49" width="40" height="5"/>
+                                <rect x="0" y="57" width="40" height="1.5"/>
+                                <rect x="0" y="61" width="40" height="3"/>
+                                <rect x="0" y="67" width="40" height="2"/>
+                                <rect x="0" y="72" width="40" height="4"/>
+                                <rect x="0" y="78" width="40" height="1.5"/>
+                            </svg>
+                            <span class="font-mono text-[8px] tracking-widest opacity-75">2027-FY</span>
+                        </div>
+
+                        <div class="flex-1 p-5 sm:p-6 relative flex flex-col justify-between bg-white">
+                            <span class="absolute top-2 right-4 font-serif text-4xl text-periwinkle/25 pointer-events-none leading-none">“</span>
+                            <span class="absolute bottom-2 left-3 text-royal/15 text-2xl font-light pointer-events-none">*</span>
+
+                            <div class="selected-badge hidden selected-stamp absolute top-3 right-3 border border-royal text-royal bg-ice-50/90 px-2.5 py-0.5 text-[11px] font-serif font-bold tracking-wider">
+                                ✓ 已選擇
+                            </div>
+
+                            <div class="flex items-start justify-between gap-3 pr-2">
+                                <div>
+                                    <p class="font-serif italic text-[11px] text-periwinkle-dark tracking-widest uppercase mb-1">
+                                        Fantasy / Royal / Ethereal
+                                    </p>
+                                    <h3 class="font-sans font-light text-2xl sm:text-[26px] text-royal tracking-[0.14em]">
+                                        西幻唯美
+                                    </h3>
+                                </div>
+
+                                <!-- 情境 SVG Icon (皇冠 / 星辰 / 羽翼意象) -->
+                                <div class="w-12 h-12 rounded-full bg-ice-50 border border-royal/15 flex items-center justify-center shrink-0 text-royal">
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 17l2-9 4 4 2-6 2 6 4-4 2 9H4z"/>
+                                        <path stroke-linecap="round" d="M6 20h12"/>
+                                        <circle cx="12" cy="4" r="0.8" fill="currentColor"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="pt-3 mt-3 border-t border-royal/10 flex items-center justify-between text-[10px] font-light text-slate-400 tracking-wider">
+                                <span>CROWN / MAGIC / WINGS</span>
+                                <span class="font-serif italic text-royal/60">Admit One</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 票卡 03: Cyber科幻 -->
+                    <div role="button" tabindex="0" data-id="03" data-title="Cyber科幻" data-sub="Cyber / Future / Glitch"
+                         class="ticket-card flex rounded-sm overflow-hidden cursor-pointer select-none min-h-[156px]">
+                        <div class="ticket-stub ticket-stub-scallops ticket-perforation w-[92px] sm:w-[104px] shrink-0 flex flex-col items-center justify-between py-4 px-2 text-white">
+                            <span class="font-serif text-[10px] tracking-widest opacity-90">NO.03</span>
+                            <svg class="w-12 h-20 opacity-90" viewBox="0 0 40 80" fill="currentColor">
+                                <rect x="0" y="0" width="40" height="4"/>
+                                <rect x="0" y="7" width="40" height="1.5"/>
+                                <rect x="0" y="11" width="40" height="2"/>
+                                <rect x="0" y="16" width="40" height="5"/>
+                                <rect x="0" y="24" width="40" height="1.5"/>
+                                <rect x="0" y="28" width="40" height="3"/>
+                                <rect x="0" y="34" width="40" height="1.5"/>
+                                <rect x="0" y="38" width="40" height="4"/>
+                                <rect x="0" y="45" width="40" height="2"/>
+                                <rect x="0" y="50" width="40" height="1.5"/>
+                                <rect x="0" y="54" width="40" height="4.5"/>
+                                <rect x="0" y="62" width="40" height="1.5"/>
+                                <rect x="0" y="66" width="40" height="3"/>
+                                <rect x="0" y="72" width="40" height="2"/>
+                                <rect x="0" y="77" width="40" height="2.5"/>
+                            </svg>
+                            <span class="font-mono text-[8px] tracking-widest opacity-75">2027-CB</span>
+                        </div>
+
+                        <div class="flex-1 p-5 sm:p-6 relative flex flex-col justify-between bg-white">
+                            <span class="absolute top-2 right-4 font-serif text-4xl text-periwinkle/25 pointer-events-none leading-none">“</span>
+                            <span class="absolute bottom-2 left-3 text-royal/15 text-2xl font-light pointer-events-none">*</span>
+
+                            <div class="selected-badge hidden selected-stamp absolute top-3 right-3 border border-royal text-royal bg-ice-50/90 px-2.5 py-0.5 text-[11px] font-serif font-bold tracking-wider">
+                                ✓ 已選擇
+                            </div>
+
+                            <div class="flex items-start justify-between gap-3 pr-2">
+                                <div>
+                                    <p class="font-serif italic text-[11px] text-periwinkle-dark tracking-widest uppercase mb-1">
+                                        Cyber / Future / Glitch
+                                    </p>
+                                    <h3 class="font-sans font-light text-2xl sm:text-[26px] text-royal tracking-[0.14em]">
+                                        Cyber科幻
+                                    </h3>
+                                </div>
+
+                                <!-- 情境 SVG Icon (晶片 / 訊號波 / 全息框) -->
+                                <div class="w-12 h-12 rounded-full bg-ice-50 border border-royal/15 flex items-center justify-center shrink-0 text-royal">
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
+                                        <rect x="7" y="7" width="10" height="10" rx="1"/>
+                                        <rect x="10" y="10" width="4" height="4"/>
+                                        <path stroke-linecap="round" d="M9 4v3M12 4v3M15 4v3M9 17v3M12 17v3M15 17v3M4 9h3M4 12h3M4 15h3M17 9h3M17 12h3M17 15h3"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="pt-3 mt-3 border-t border-royal/10 flex items-center justify-between text-[10px] font-light text-slate-400 tracking-wider">
+                                <span>CHIP / NEON / HOLOGRAM</span>
+                                <span class="font-serif italic text-royal/60">Admit One</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 票卡 04: 甜美萌系 -->
+                    <div role="button" tabindex="0" data-id="04" data-title="甜美萌系" data-sub="Sweet / Moe / Pastel"
+                         class="ticket-card flex rounded-sm overflow-hidden cursor-pointer select-none min-h-[156px]">
+                        <div class="ticket-stub ticket-stub-scallops ticket-perforation w-[92px] sm:w-[104px] shrink-0 flex flex-col items-center justify-between py-4 px-2 text-white">
+                            <span class="font-serif text-[10px] tracking-widest opacity-90">NO.04</span>
+                            <svg class="w-12 h-20 opacity-90" viewBox="0 0 40 80" fill="currentColor">
+                                <rect x="0" y="0" width="40" height="2.5"/>
+                                <rect x="0" y="5" width="40" height="1.5"/>
+                                <rect x="0" y="9" width="40" height="4.5"/>
+                                <rect x="0" y="16" width="40" height="2"/>
+                                <rect x="0" y="21" width="40" height="1.5"/>
+                                <rect x="0" y="25" width="40" height="3.5"/>
+                                <rect x="0" y="32" width="40" height="1.5"/>
+                                <rect x="0" y="36" width="40" height="5"/>
+                                <rect x="0" y="44" width="40" height="1.5"/>
+                                <rect x="0" y="48" width="40" height="2.5"/>
+                                <rect x="0" y="54" width="40" height="4"/>
+                                <rect x="0" y="61" width="40" height="1.5"/>
+                                <rect x="0" y="65" width="40" height="3"/>
+                                <rect x="0" y="71" width="40" height="2"/>
+                                <rect x="0" y="76" width="40" height="3"/>
+                            </svg>
+                            <span class="font-mono text-[8px] tracking-widest opacity-75">2027-SW</span>
+                        </div>
+
+                        <div class="flex-1 p-5 sm:p-6 relative flex flex-col justify-between bg-white">
+                            <span class="absolute top-2 right-4 font-serif text-4xl text-periwinkle/25 pointer-events-none leading-none">“</span>
+                            <span class="absolute bottom-2 left-3 text-royal/15 text-2xl font-light pointer-events-none">*</span>
+
+                            <div class="selected-badge hidden selected-stamp absolute top-3 right-3 border border-royal text-royal bg-ice-50/90 px-2.5 py-0.5 text-[11px] font-serif font-bold tracking-wider">
+                                ✓ 已選擇
+                            </div>
+
+                            <div class="flex items-start justify-between gap-3 pr-2">
+                                <div>
+                                    <p class="font-serif italic text-[11px] text-periwinkle-dark tracking-widest uppercase mb-1">
+                                        Sweet / Moe / Pastel
+                                    </p>
+                                    <h3 class="font-sans font-light text-2xl sm:text-[26px] text-royal tracking-[0.14em]">
+                                        甜美萌系
+                                    </h3>
+                                </div>
+
+                                <!-- 情境 SVG Icon (愛心 / 雲朵 / 甜美符號) -->
+                                <div class="w-12 h-12 rounded-full bg-ice-50 border border-royal/15 flex items-center justify-center shrink-0 text-royal">
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.5s-7-4.5-7-9.5a4 4 0 017-2.6A4 4 0 0119 11c0 5-7 9.5-7 9.5z"/>
+                                        <path stroke-linecap="round" d="M8.5 11.5a2 2 0 012-2"/>
+                                        <circle cx="19" cy="5.5" r="1" fill="currentColor"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="pt-3 mt-3 border-t border-royal/10 flex items-center justify-between text-[10px] font-light text-slate-400 tracking-wider">
+                                <span>CLOUD / HEART / RIBBON</span>
+                                <span class="font-serif italic text-royal/60">Admit One</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 5. Twitch 帳號連動與投票表單 (防重複投票機制) -->
+            <section class="max-w-2xl mx-auto mb-16">
+                <div class="bg-white/90 backdrop-blur-sm border border-royal/20 p-6 sm:p-8 shadow-sm relative">
+                    <!-- 頂部西幻風星芒飾條 -->
+                    <div class="fantasy-divider absolute -top-2 left-8 w-32 pointer-events-none">
+                        <span class="px-2 text-royal text-xs font-serif">✧</span>
+                    </div>
+
+                    <div class="flex items-end justify-between mb-6 border-b border-royal/15 pb-3">
+                        <div>
+                            <span class="font-serif italic text-xs tracking-widest text-royal/70 uppercase block">Step 02</span>
+                            <h2 class="font-serif text-xl sm:text-2xl font-bold text-royal">連動 Twitch 並完成預測</h2>
+                        </div>
+                    </div>
+
+                    <!-- Twitch 連動狀態區 -->
+                    <div class="mb-6 p-4 bg-ice-50 border border-royal/15 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 w-full sm:w-auto">
+                            <!-- 頭像或 Twitch Logo -->
+                            <div id="twitch-avatar" class="w-10 h-10 rounded-full bg-twitch/10 text-twitch flex items-center justify-center font-serif font-bold text-sm shrink-0">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div id="twitch-status-label" class="text-sm font-medium text-royal">尚未連動 Twitch 帳號</div>
+                                <div id="twitch-status-sub" class="text-xs font-light text-slate-500">連動後即可參加預測，每人限參加一次</div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="connect-twitch-btn"
+                                class="w-full sm:w-auto px-5 py-2.5 bg-twitch hover:bg-[#772ce8] text-white text-sm font-medium rounded-sm transition-colors flex items-center justify-center gap-2 shrink-0 shadow-sm">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/>
+                            </svg>
+                            <span id="connect-btn-text">連動 Twitch 帳號</span>
+                        </button>
+                    </div>
+
+                    <!-- 防重複投票警告訊息 -->
+                    <div id="duplicate-warning" class="hidden mb-6 p-3.5 bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-medium text-center">
+                        ⚠️ 此 Twitch 帳號已完成預測，每人限參加一次，無法重複送出。
+                    </div>
+
+                    <!-- 表單欄位 -->
+                    <form id="prediction-form" novalidate class="space-y-5">
+                        <!-- 目前選擇的票卡提示 -->
+                        <div class="p-3 bg-ice-50 border-l-2 border-royal text-xs sm:text-sm flex items-center justify-between">
+                            <span class="text-slate-600 font-light">目前選擇的風格票卡：</span>
+                            <span id="selected-summary" class="font-medium text-royal">尚未選擇</span>
+                        </div>
+
+                        <!-- Twitch 名稱 (唯讀自動帶入) -->
+                        <div>
+                            <label for="twitch-name" class="block text-xs font-medium text-royal tracking-wider mb-1.5">
+                                Twitch 名稱 <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="twitch-name" readonly placeholder="請先點擊上方按鈕連動 Twitch 帳號"
+                                   class="w-full px-3.5 py-2.5 bg-slate-100 border border-royal/20 text-sm text-royal font-medium placeholder-slate-400 focus:outline-none cursor-not-allowed">
+                        </div>
+
+                        <!-- Email -->
+                        <div>
+                            <label for="user-email" class="block text-xs font-medium text-royal tracking-wider mb-1.5">
+                                Email <span class="text-red-500">*</span>
+                                <span class="font-light text-slate-400 ml-1">（用於中獎通知）</span>
+                            </label>
+                            <input type="email" id="user-email" required placeholder="example@email.com"
+                                   class="w-full px-3.5 py-2.5 bg-white border border-royal/25 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-royal focus:ring-1 focus:ring-royal/30 transition-all">
+                            <p id="email-error" class="hidden text-red-500 text-xs mt-1">請輸入有效的 Email 格式。</p>
+                        </div>
+
+                        <!-- 想說的話 -->
+                        <div>
+                            <label for="user-message" class="block text-xs font-medium text-royal tracking-wider mb-1.5">
+                                想說的話 <span class="font-light text-slate-400 ml-1">（選填）</span>
+                            </label>
+                            <textarea id="user-message" rows="3" placeholder="寫下你對新企畫的期待或應援訊息..."
+                                      class="w-full px-3.5 py-2.5 bg-white border border-royal/25 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-royal focus:ring-1 focus:ring-royal/30 transition-all resize-none"></textarea>
+                        </div>
+
+                        <!-- 送出按鈕 -->
+                        <button type="submit" id="submit-btn" disabled
+                                class="w-full py-3.5 bg-royal text-white font-serif font-bold tracking-[0.15em] text-sm sm:text-base transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:bg-royal-dark shadow-sm">
+                            送出預測票卡
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <!-- 送出成功畫面：預測完成憑證 -->
+        <section id="receipt-section" class="hidden max-w-lg mx-auto mb-16">
+            <div class="ticket-card rounded-sm overflow-hidden flex flex-col sm:flex-row">
+                <div class="ticket-stub bg-royal ticket-perforation sm:w-28 py-4 sm:py-6 px-3 flex sm:flex-col items-center justify-between text-white">
+                    <span class="font-serif text-[10px] tracking-widest opacity-80">CONFIRMED</span>
+                    <span class="font-serif text-lg font-bold tracking-widest">✦</span>
+                    <span id="receipt-code" class="font-mono text-[10px] opacity-85">#000000</span>
+                </div>
+                <div class="flex-1 p-6 bg-white relative">
+                    <span class="font-serif italic text-[11px] text-periwinkle-dark tracking-widest uppercase block mb-1">
+                        Prediction Receipt
+                    </span>
+                    <h2 class="font-serif text-2xl font-bold text-royal mb-4">預測完成憑證</h2>
+
+                    <div class="space-y-2.5 text-sm border-y border-dashed border-royal/20 py-4 mb-4">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500 font-light">Twitch 帳號</span>
+                            <span id="receipt-twitch" class="font-medium text-royal"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500 font-light">預測風格</span>
+                            <span id="receipt-style" class="font-medium text-royal"></span>
+                        </div>
+                        <div class="pt-2">
+                            <span class="text-slate-500 font-light text-xs block mb-1">應援留言</span>
+                            <p id="receipt-msg" class="text-slate-700 font-light italic text-xs leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-royal/80 bg-ice-50 border border-royal/15 p-3 text-center">
+                        下好離手，恕無法重新投票。感謝你的參與！
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. 可收縮 Q&A 區塊 (Accordion) -->
+        <section class="max-w-3xl mx-auto mb-12" aria-label="常見問題">
+            <div class="text-center mb-6">
+                <span class="font-serif italic text-xs tracking-widest text-royal/70 uppercase block">Information</span>
+                <h2 class="font-serif text-2xl font-bold text-royal">常見問題 Q&A</h2>
+            </div>
+
+            <div class="border-t border-royal/25 divide-y divide-royal/20 bg-white/60 backdrop-blur-sm">
+                <!-- Q1 -->
+                <div class="accordion-item">
+                    <button type="button" class="accordion-trigger w-full py-4 px-5 flex items-center justify-between text-left hover:bg-ice-50/70 transition-colors">
+                        <span class="font-medium text-sm sm:text-base text-royal">
+                            <span class="font-serif italic mr-2">Q1:</span>預測活動可以參加幾次?
+                        </span>
+                        <span class="accordion-icon text-royal text-xl font-light transition-transform duration-300 leading-none">+</span>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-inner px-5 pb-4 text-sm font-light text-slate-700 leading-relaxed">
+                            <span class="font-serif font-medium text-royal mr-1">A1:</span>每人限參加一次，且需要連動Twitch帳號。
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="accordion-item">
+                    <button type="button" class="accordion-trigger w-full py-4 px-5 flex items-center justify-between text-left hover:bg-ice-50/70 transition-colors">
+                        <span class="font-medium text-sm sm:text-base text-royal">
+                            <span class="font-serif italic mr-2">Q2:</span>何時會抽出獎項?
+                        </span>
+                        <span class="accordion-icon text-royal text-xl font-light transition-transform duration-300 leading-none">+</span>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-inner px-5 pb-4 text-sm font-light text-slate-700 leading-relaxed">
+                            <span class="font-serif font-medium text-royal mr-1">A2:</span>新企畫登場時間待定，預計是登場後的第一場直播抽出。
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="accordion-item">
+                    <button type="button" class="accordion-trigger w-full py-4 px-5 flex items-center justify-between text-left hover:bg-ice-50/70 transition-colors">
+                        <span class="font-medium text-sm sm:text-base text-royal">
+                            <span class="font-serif italic mr-2">Q3:</span>預測是否可以反悔重投?
+                        </span>
+                        <span class="accordion-icon text-royal text-xl font-light transition-transform duration-300 leading-none">+</span>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-inner px-5 pb-4 text-sm font-light text-slate-700 leading-relaxed">
+                            <span class="font-serif font-medium text-royal mr-1">A3:</span>下好離手，恕無法重新投票。
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="accordion-item">
+                    <button type="button" class="accordion-trigger w-full py-4 px-5 flex items-center justify-between text-left hover:bg-ice-50/70 transition-colors">
+                        <span class="font-medium text-sm sm:text-base text-royal">
+                            <span class="font-serif italic mr-2">Q4:</span>對活動有任何問題可以聯繫誰?
+                        </span>
+                        <span class="accordion-icon text-royal text-xl font-light transition-transform duration-300 leading-none">+</span>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-inner px-5 pb-4 text-sm font-light text-slate-700 leading-relaxed">
+                            <span class="font-serif font-medium text-royal mr-1">A4:</span>可以加入DC頻道：<a href="https://discord.gg/Zx98BXADda" target="_blank" rel="noopener noreferrer" class="text-royal underline hover:text-royal-light break-all">https://discord.gg/Zx98BXADda</a> 或是聯繫工作人員DC：mercury.staff
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 頁尾 -->
+        <footer class="pt-6 border-t border-royal/15 space-y-4">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-serif italic text-royal/55 tracking-widest">
+                <span>© 2027 VTuber New Project Prediction Campaign</span>
+                <button type="button" id="open-admin-login-btn"
+                        class="not-italic font-sans inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-white/80 border border-royal/20 text-royal/70 hover:text-royal hover:border-royal hover:bg-ice-50 transition-all shadow-sm">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    後台管理
+                </button>
+            </div>
+            <p class="text-center text-[11px] font-sans font-light text-slate-500 leading-relaxed">
+                本台保有最終修改、變更、活動解釋及取消本活動之權利，若有相關異動將會公告於網站。
+            </p>
+        </footer>
+    </main>
+
+    <!-- 後台密碼驗證彈窗 -->
+    <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white border border-royal/25 max-w-sm w-full p-6 shadow-2xl relative rounded-sm">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-lg font-bold text-royal">主辦方後台驗證</h3>
+                <button type="button" id="admin-login-close" class="text-slate-400 hover:text-royal text-xl leading-none">&times;</button>
+            </div>
+            <p class="text-xs font-light text-slate-600 mb-3">請輸入後台管理密碼以查看投票名單與進行抽獎：</p>
+            <input type="password" id="admin-password-input" placeholder="請輸入管理密碼"
+                   class="w-full px-3.5 py-2.5 border border-royal/25 text-sm mb-2 focus:outline-none focus:border-royal">
+            <p id="admin-login-error" class="hidden text-xs text-red-500 mb-3">密碼錯誤，請重新輸入。</p>
+            <div class="flex justify-end gap-2 mt-4">
+                <button type="button" id="admin-login-cancel" class="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 transition-colors">取消</button>
+                <button type="button" id="admin-login-submit" class="px-5 py-2 text-xs font-medium bg-royal hover:bg-royal-dark text-white transition-colors">登入後台</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 後台管理儀表板彈窗 (含即時統計、CSV匯出、一鍵隨機抽獎) -->
+    <div id="admin-dashboard-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6 overflow-y-auto">
+        <div class="bg-ice-50 border border-royal/25 w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-sm shadow-2xl relative flex flex-col">
+            <!-- 後台頁首 -->
+            <div class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-royal/20 px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="font-serif italic text-[10px] tracking-[0.2em] text-periwinkle-dark uppercase block">Admin Dashboard</span>
+                    <h2 class="font-serif text-xl sm:text-2xl font-bold text-royal">新企畫預測・後台與抽獎系統</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="export-csv-btn"
+                            class="px-3.5 py-2 bg-royal hover:bg-royal-dark text-white text-xs font-medium rounded-sm transition-colors flex items-center gap-1.5 shadow-sm">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+                        </svg>
+                        匯出 CSV 抽獎名單
+                    </button>
+                    <button type="button" id="admin-dashboard-close"
+                            class="px-3 py-2 bg-ice-100 hover:bg-ice-200 text-royal text-xs font-medium rounded-sm transition-colors">
+                        關閉
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-6">
+                <!-- 1. 總人數與四種風格票數統計 -->
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+                    <div class="bg-white border border-royal/15 p-4 rounded-sm flex flex-col justify-center">
+                        <span class="text-xs font-light text-slate-500">總投票人數</span>
+                        <span id="stat-total-votes" class="font-serif text-4xl font-bold text-royal mt-1">0</span>
+                        <span class="text-[10px] text-periwinkle-dark mt-1 font-mono">REALTIME SYNC</span>
+                    </div>
+                    <div class="lg:col-span-3 bg-white border border-royal/15 p-4 rounded-sm space-y-2.5" id="stat-bars-container">
+                        <!-- 由 JS 動態渲染進度條 -->
+                    </div>
+                </div>
+
+                <!-- 2. 一鍵隨機抽獎系統 -->
+                <div class="bg-white border border-royal/25 p-5 sm:p-6 rounded-sm shadow-sm relative overflow-hidden">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-dashed border-royal/20 mb-4">
+                        <div>
+                            <span class="font-serif italic text-[11px] text-periwinkle-dark tracking-widest uppercase">Lucky Draw System</span>
+                            <h3 class="font-serif text-lg sm:text-xl font-bold text-royal">一鍵隨機抽獎</h3>
+                        </div>
+                        <label class="inline-flex items-center gap-2 text-xs text-royal cursor-pointer select-none">
+                            <input type="checkbox" id="draw-exclude-winners" checked class="rounded border-royal/40 text-royal focus:ring-royal">
+                            排除已中獎者（避免重複中獎）
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+                        <!-- 抽獎池範圍 -->
+                        <div>
+                            <label class="block text-xs font-medium text-royal mb-1">抽獎池範圍</label>
+                            <select id="draw-pool-select" class="w-full px-3 py-2 bg-ice-50 border border-royal/20 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-royal">
+                                <option value="ALL">全部參加者</option>
+                                <option value="01">僅限：NO.01 JK辣妹</option>
+                                <option value="02">僅限：NO.02 西幻唯美</option>
+                                <option value="03">僅限：NO.03 Cyber科幻</option>
+                                <option value="04">僅限：NO.04 甜美萌系</option>
+                            </select>
+                        </div>
+
+                        <!-- 獎品項目 -->
+                        <div>
+                            <label class="block text-xs font-medium text-royal mb-1">抽出獎品項目</label>
+                            <select id="draw-prize-select" class="w-full px-3 py-2 bg-ice-50 border border-royal/20 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-royal">
+                                <option value="插畫立牌" data-count="3">插畫立牌（預設 x 3）</option>
+                                <option value="Q版鑰匙圈" data-count="3">Q版鑰匙圈（預設 x 3）</option>
+                                <option value="Q版插畫貼紙" data-count="5">Q版插畫貼紙（預設 x 5）</option>
+                                <option value="透卡" data-count="5">透卡（預設 x 5）</option>
+                                <option value="自訂獎項" data-count="1">自訂獎項 / 人數</option>
+                            </select>
+                        </div>
+
+                        <!-- 抽出人數 -->
+                        <div>
+                            <label class="block text-xs font-medium text-royal mb-1">抽出人數</label>
+                            <input type="number" id="draw-count-input" min="1" max="50" value="3"
+                                   class="w-full px-3 py-2 bg-ice-50 border border-royal/20 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-royal">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3 mb-5">
+                        <button type="button" id="run-draw-btn"
+                                class="px-6 py-2.5 bg-royal hover:bg-royal-dark text-white font-serif font-bold tracking-wider text-sm rounded-sm shadow-sm transition-all active:scale-95">
+                            ✦ 一鍵隨機抽獎
+                        </button>
+                        <button type="button" id="copy-winners-btn"
+                                class="px-4 py-2.5 bg-ice-100 hover:bg-ice-200 text-royal text-xs font-medium rounded-sm transition-colors">
+                            一鍵複製得獎名單
+                        </button>
+                        <button type="button" id="clear-winners-btn"
+                                class="px-4 py-2.5 text-xs text-red-500 hover:bg-red-50 rounded-sm transition-colors">
+                            清空重置抽獎結果
+                        </button>
+                        <span id="draw-status-msg" class="text-xs text-royal/80 font-medium"></span>
+                    </div>
+
+                    <!-- 滾動揭曉動畫顯示區 -->
+                    <div id="draw-rolling-box" class="hidden mb-5 p-6 bg-royal text-white text-center rounded-sm">
+                        <div class="text-[11px] font-serif italic tracking-[0.2em] opacity-80 mb-1">DRAWING WINNER...</div>
+                        <div id="draw-rolling-name" class="font-serif text-2xl sm:text-3xl font-bold tracking-wider">---</div>
+                    </div>
+
+                    <!-- 最新抽出與已抽出得獎名單 -->
+                    <div>
+                        <h4 class="text-xs font-medium text-royal mb-2.5 flex items-center justify-between">
+                            <span>已抽出得獎名單（<span id="winner-total-count">0</span> 人）</span>
+                        </h4>
+                        <div id="winners-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <p class="text-xs text-slate-400 col-span-full py-4 text-center bg-ice-50 border border-dashed border-royal/15">
+                                尚未抽出得獎者，請選擇獎品後點擊「一鍵隨機抽獎」。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 參加者名單篩選與表格 -->
+                <div class="bg-white border border-royal/15 p-5 rounded-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div class="flex flex-wrap gap-1.5" id="admin-filter-btns">
+                            <button type="button" data-filter="ALL" class="filter-btn px-3 py-1 text-xs rounded-sm bg-royal text-white">全部</button>
+                            <button type="button" data-filter="01" class="filter-btn px-3 py-1 text-xs rounded-sm bg-ice-100 text-royal hover:bg-ice-200">JK辣妹</button>
+                            <button type="button" data-filter="02" class="filter-btn px-3 py-1 text-xs rounded-sm bg-ice-100 text-royal hover:bg-ice-200">西幻唯美</button>
+                            <button type="button" data-filter="03" class="filter-btn px-3 py-1 text-xs rounded-sm bg-ice-100 text-royal hover:bg-ice-200">Cyber科幻</button>
+                            <button type="button" data-filter="04" class="filter-btn px-3 py-1 text-xs rounded-sm bg-ice-100 text-royal hover:bg-ice-200">甜美萌系</button>
+                        </div>
+                        <input type="text" id="admin-search-input" placeholder="搜尋 Twitch / Email / 序號..."
+                               class="px-3 py-1.5 border border-royal/20 text-xs sm:text-sm w-full sm:w-64 focus:outline-none focus:border-royal">
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-royal/20 text-royal/70 bg-ice-50">
+                                    <th class="py-2.5 px-3 font-medium">序號</th>
+                                    <th class="py-2.5 px-3 font-medium">Twitch 名稱</th>
+                                    <th class="py-2.5 px-3 font-medium">預測風格</th>
+                                    <th class="py-2.5 px-3 font-medium">Email</th>
+                                    <th class="py-2.5 px-3 font-medium">留言</th>
+                                    <th class="py-2.5 px-3 font-medium">時間</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-votes-tbody" class="divide-y divide-royal/10 text-slate-700">
+                                <!-- 由 JS 動態填入 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模擬 Twitch OAuth 授權彈窗 -->
+    <div id="twitch-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white border border-royal/25 max-w-sm w-full p-6 shadow-2xl relative">
+            <div class="flex items-center gap-2.5 text-twitch mb-4">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/>
+                </svg>
+                <h3 class="font-serif text-lg font-bold text-slate-900">模擬 Twitch 帳號授權</h3>
+            </div>
+            <p class="text-xs font-light text-slate-600 mb-4 leading-relaxed">
+                請輸入你要連動的 Twitch ID，系統將以此帳號驗證是否已參與過預測投票：
+            </p>
+            <input type="text" id="modal-twitch-input" placeholder="例如：mercury_fan2027"
+                   class="w-full px-3.5 py-2.5 border border-slate-300 text-sm mb-2 focus:outline-none focus:border-twitch">
+            <p id="modal-error" class="hidden text-xs text-red-500 mb-3">請輸入 Twitch 帳號名稱</p>
+
+            <div class="flex items-center justify-end gap-2 mt-4">
+                <button type="button" id="modal-cancel-btn" class="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 transition-colors">
+                    取消
+                </button>
+                <button type="button" id="modal-confirm-btn" class="px-5 py-2 text-xs font-medium bg-twitch hover:bg-[#772ce8] text-white transition-colors">
+                    確認授權連動
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const STORAGE_KEY = 'vtuber_prediction_2027_voted_users';
+            let selectedTicket = null;
+            let connectedTwitchUser = null;
+
+            // --- 1. 即時倒數計時器 (至 2027-01-10T23:59:59+08:00) ---
+            const targetDate = new Date('2027-01-10T23:59:59+08:00').getTime();
+            const elDays = document.getElementById('cd-days');
+            const elHours = document.getElementById('cd-hours');
+            const elMins = document.getElementById('cd-mins');
+            const elSecs = document.getElementById('cd-secs');
+
+            function updateCountdown() {
+                if (!elDays || !elHours || !elMins || !elSecs) return;
+
+                const now = Date.now();
+                const diff = targetDate - now;
+
+                if (diff <= 0) {
+                    elDays.textContent = elHours.textContent = elMins.textContent = elSecs.textContent = '00';
+                    return;
+                }
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const mins = Math.floor((diff / (1000 * 60)) % 60);
+                const secs = Math.floor((diff / 1000) % 60);
+
+                elDays.textContent = String(days).padStart(2, '0');
+                elHours.textContent = String(hours).padStart(2, '0');
+                elMins.textContent = String(mins).padStart(2, '0');
+                elSecs.textContent = String(secs).padStart(2, '0');
+            }
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+
+            // --- 2. localStorage 防重複投票輔助函式 ---
+            const VOTES_DATA_KEY = 'vtuber_prediction_2027_votes_data';
+            const WINNERS_DATA_KEY = 'vtuber_prediction_2027_winners_data';
+            const STYLE_NAMES = {
+                '01': 'JK辣妹',
+                '02': '西幻唯美',
+                '03': 'Cyber科幻',
+                '04': '甜美萌系'
+            };
+
+            function getVotedUsers() {
+                try {
+                    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                } catch {
+                    return [];
+                }
+            }
+
+            function saveVotedUser(username) {
+                const users = getVotedUsers();
+                const lower = username.toLowerCase();
+                if (!users.includes(lower)) {
+                    users.push(lower);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+                }
+            }
+
+            function getVotesData() {
+                try {
+                    return JSON.parse(localStorage.getItem(VOTES_DATA_KEY) || '[]');
+                } catch {
+                    return [];
+                }
+            }
+
+            function saveVoteRecord(record) {
+                const list = getVotesData();
+                list.unshift(record);
+                localStorage.setItem(VOTES_DATA_KEY, JSON.stringify(list));
+            }
+
+            function getWinnersData() {
+                try {
+                    return JSON.parse(localStorage.getItem(WINNERS_DATA_KEY) || '[]');
+                } catch {
+                    return [];
+                }
+            }
+
+            function saveWinnersData(list) {
+                localStorage.setItem(WINNERS_DATA_KEY, JSON.stringify(list));
+            }
+
+            // --- 3. 檢查按鈕啟用狀態 ---
+            const submitBtn = document.getElementById('submit-btn');
+            const duplicateWarning = document.getElementById('duplicate-warning');
+
+            function evaluateSubmitState() {
+                const hasUser = Boolean(connectedTwitchUser);
+                const hasTicket = Boolean(selectedTicket);
+                const isDuplicate = hasUser && getVotedUsers().includes(connectedTwitchUser.toLowerCase());
+
+                if (isDuplicate) {
+                    duplicateWarning.classList.remove('hidden');
+                    submitBtn.disabled = true;
+                } else {
+                    duplicateWarning.classList.add('hidden');
+                    submitBtn.disabled = !(hasUser && hasTicket);
+                }
+            }
+
+            // --- 4. 四張票卡選擇邏輯 ---
+            const ticketCards = document.querySelectorAll('.ticket-card');
+            const selectedSummary = document.getElementById('selected-summary');
+
+            ticketCards.forEach(card => {
+                const handleSelect = () => {
+                    ticketCards.forEach(c => {
+                        c.classList.remove('selected');
+                        const badge = c.querySelector('.selected-badge');
+                        if (badge) badge.classList.add('hidden');
+                    });
+
+                    card.classList.add('selected');
+                    const badge = card.querySelector('.selected-badge');
+                    if (badge) badge.classList.remove('hidden');
+
+                    selectedTicket = {
+                        id: card.dataset.id,
+                        title: card.dataset.title,
+                        sub: card.dataset.sub
+                    };
+
+                    selectedSummary.textContent = `NO.${selectedTicket.id}｜${selectedTicket.title}`;
+                    evaluateSubmitState();
+                };
+
+                card.addEventListener('click', handleSelect);
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleSelect();
+                    }
+                });
+            });
+
+            // --- 5. Twitch 授權彈窗與連動 ---
+            const modal = document.getElementById('twitch-modal');
+            const connectBtn = document.getElementById('connect-twitch-btn');
+            const connectBtnText = document.getElementById('connect-btn-text');
+            const modalInput = document.getElementById('modal-twitch-input');
+            const modalError = document.getElementById('modal-error');
+            const modalCancel = document.getElementById('modal-cancel-btn');
+            const modalConfirm = document.getElementById('modal-confirm-btn');
+            const twitchNameInput = document.getElementById('twitch-name');
+            const twitchStatusLabel = document.getElementById('twitch-status-label');
+            const twitchStatusSub = document.getElementById('twitch-status-sub');
+            const twitchAvatar = document.getElementById('twitch-avatar');
+
+            connectBtn.addEventListener('click', () => {
+                modalInput.value = connectedTwitchUser || '';
+                modalError.classList.add('hidden');
+                modal.classList.remove('hidden');
+                setTimeout(() => modalInput.focus(), 50);
+            });
+
+            modalCancel.addEventListener('click', () => {
+                modal.classList.add('hidden');
+            });
+
+            modalConfirm.addEventListener('click', () => {
+                const name = modalInput.value.trim();
+                if (!name) {
+                    modalError.classList.remove('hidden');
+                    return;
+                }
+
+                connectedTwitchUser = name;
+                twitchNameInput.value = name;
+                twitchStatusLabel.textContent = `已連動：${name}`;
+                twitchStatusSub.textContent = '已完成 Twitch 授權，可點擊切換帳號';
+                connectBtnText.textContent = '切換 Twitch 帳號';
+                twitchAvatar.textContent = name.charAt(0).toUpperCase();
+                twitchAvatar.className = 'w-10 h-10 rounded-full bg-twitch text-white flex items-center justify-center font-serif font-bold text-sm shrink-0';
+
+                modal.classList.add('hidden');
+                evaluateSubmitState();
+            });
+
+            // --- 6. 表單送出驗證與切換完成憑證 ---
+            const form = document.getElementById('prediction-form');
+            const emailInput = document.getElementById('user-email');
+            const emailError = document.getElementById('email-error');
+            const mainFlow = document.getElementById('main-voting-flow');
+            const receiptSection = document.getElementById('receipt-section');
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!connectedTwitchUser || !selectedTicket) return;
+
+                const emailVal = emailInput.value.trim();
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailVal || !emailRegex.test(emailVal)) {
+                    emailError.classList.remove('hidden');
+                    return;
+                }
+                emailError.classList.add('hidden');
+
+                // 寫入已投票紀錄
+                saveVotedUser(connectedTwitchUser);
+
+                // 填入憑證資料
+                const msgVal = document.getElementById('user-message').value.trim();
+                const codeVal = `#${Math.floor(100000 + Math.random() * 900000)}`;
+                document.getElementById('receipt-twitch').textContent = connectedTwitchUser;
+                document.getElementById('receipt-style').textContent = `NO.${selectedTicket.id} ${selectedTicket.title}`;
+                document.getElementById('receipt-msg').textContent = msgVal ? `「${msgVal}」` : '（未填寫留言）';
+                document.getElementById('receipt-code').textContent = codeVal;
+
+                // 儲存完整投票紀錄供後台與抽獎使用
+                saveVoteRecord({
+                    code: codeVal,
+                    twitch: connectedTwitchUser,
+                    styleId: selectedTicket.id,
+                    styleTitle: selectedTicket.title,
+                    email: emailVal,
+                    message: msgVal,
+                    createdAt: new Date().toLocaleString('zh-TW', { hour12: false })
+                });
+
+                mainFlow.classList.add('hidden');
+                receiptSection.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // --- 7. Q&A 手風琴收合互動 ---
+            const accordionTriggers = document.querySelectorAll('.accordion-trigger');
+            accordionTriggers.forEach(trigger => {
+                trigger.addEventListener('click', () => {
+                    const item = trigger.closest('.accordion-item');
+                    item.classList.toggle('open');
+                });
+            });
+
+            // --- 8. 主辦方後台管理、CSV 匯出與一鍵隨機抽獎 ---
+            const ADMIN_PASS = 'mercury2027';
+            let currentFilter = 'ALL';
+            let isDrawing = false;
+
+            const adminLoginModal = document.getElementById('admin-login-modal');
+            const adminDashboardModal = document.getElementById('admin-dashboard-modal');
+            const adminPassInput = document.getElementById('admin-password-input');
+            const adminLoginError = document.getElementById('admin-login-error');
+
+            document.getElementById('open-admin-login-btn').addEventListener('click', () => {
+                adminPassInput.value = '';
+                adminLoginError.classList.add('hidden');
+                adminLoginModal.classList.remove('hidden');
+                setTimeout(() => adminPassInput.focus(), 50);
+            });
+
+            const closeLoginModal = () => adminLoginModal.classList.add('hidden');
+            document.getElementById('admin-login-close').addEventListener('click', closeLoginModal);
+            document.getElementById('admin-login-cancel').addEventListener('click', closeLoginModal);
+
+            const handleAdminLogin = () => {
+                if (adminPassInput.value === ADMIN_PASS) {
+                    closeLoginModal();
+                    adminDashboardModal.classList.remove('hidden');
+                    renderAdminDashboard();
+                    renderWinners();
+                } else {
+                    adminLoginError.classList.remove('hidden');
+                }
+            };
+
+            document.getElementById('admin-login-submit').addEventListener('click', handleAdminLogin);
+            adminPassInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') handleAdminLogin();
+            });
+
+            document.getElementById('admin-dashboard-close').addEventListener('click', () => {
+                adminDashboardModal.classList.add('hidden');
+            });
+
+            // 渲染統計進度條與名單表格
+            function renderAdminDashboard() {
+                const votes = getVotesData();
+                const total = votes.length;
+                document.getElementById('stat-total-votes').textContent = total;
+
+                const counts = { '01': 0, '02': 0, '03': 0, '04': 0 };
+                votes.forEach(v => {
+                    if (counts[v.styleId] !== undefined) counts[v.styleId]++;
+                });
+
+                const barsContainer = document.getElementById('stat-bars-container');
+                barsContainer.innerHTML = Object.keys(STYLE_NAMES).map(id => {
+                    const c = counts[id];
+                    const pct = total > 0 ? Math.round((c / total) * 100) : 0;
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs">
+                                <span class="font-medium text-royal">NO.${id} ${STYLE_NAMES[id]}</span>
+                                <span class="text-slate-500 font-mono">${c} 票 (${pct}%)</span>
+                            </div>
+                            <div class="w-full h-2 bg-ice-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-royal transition-all duration-500" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                const query = document.getElementById('admin-search-input').value.trim().toLowerCase();
+                const filtered = votes.filter(v => {
+                    const matchFilter = currentFilter === 'ALL' || v.styleId === currentFilter;
+                    const matchQuery = !query ||
+                        (v.twitch || '').toLowerCase().includes(query) ||
+                        (v.email || '').toLowerCase().includes(query) ||
+                        (v.code || '').toLowerCase().includes(query);
+                    return matchFilter && matchQuery;
+                });
+
+                const tbody = document.getElementById('admin-votes-tbody');
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">目前尚無符合條件的投票紀錄</td></tr>`;
+                } else {
+                    tbody.innerHTML = filtered.map(v => `
+                        <tr class="hover:bg-ice-50/70 transition-colors">
+                            <td class="py-2.5 px-3 font-mono text-royal font-medium whitespace-nowrap">${v.code || ''}</td>
+                            <td class="py-2.5 px-3 font-medium text-slate-800 whitespace-nowrap">${v.twitch || ''}</td>
+                            <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 bg-ice-100 text-royal rounded-sm">${v.styleTitle || ''}</span></td>
+                            <td class="py-2.5 px-3 whitespace-nowrap">${v.email || ''}</td>
+                            <td class="py-2.5 px-3 max-w-[180px] truncate" title="${v.message || ''}">${v.message || '—'}</td>
+                            <td class="py-2.5 px-3 text-slate-400 whitespace-nowrap">${v.createdAt || ''}</td>
+                        </tr>
+                    `).join('');
+                }
+            }
+
+            // 篩選按鈕事件
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentFilter = btn.dataset.filter;
+                    document.querySelectorAll('.filter-btn').forEach(b => {
+                        b.className = b === btn
+                            ? 'filter-btn px-3 py-1 text-xs rounded-sm bg-royal text-white'
+                            : 'filter-btn px-3 py-1 text-xs rounded-sm bg-ice-100 text-royal hover:bg-ice-200';
+                    });
+                    renderAdminDashboard();
+                });
+            });
+
+            document.getElementById('admin-search-input').addEventListener('input', renderAdminDashboard);
+
+            // 匯出 UTF-8 BOM CSV
+            document.getElementById('export-csv-btn').addEventListener('click', () => {
+                const votes = getVotesData();
+                if (votes.length === 0) return;
+
+                const header = ['序號', 'Twitch名稱', '預測風格', 'Email', '留言', '投票時間'];
+                const rows = votes.map(v => [
+                    v.code, v.twitch, v.styleTitle, v.email, (v.message || '').replace(/\r?\n/g, ' '), v.createdAt
+                ].map(val => `"${String(val || '').replace(/"/g, '""')}"`).join(','));
+
+                const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `vtuber_prediction_votes_${new Date().toISOString().slice(0, 10)}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+
+            // 獎品下拉連動預設人數
+            const prizeSelect = document.getElementById('draw-prize-select');
+            const drawCountInput = document.getElementById('draw-count-input');
+            prizeSelect.addEventListener('change', () => {
+                const opt = prizeSelect.options[prizeSelect.selectedIndex];
+                if (opt && opt.dataset.count) {
+                    drawCountInput.value = opt.dataset.count;
+                }
+            });
+
+            // 渲染已抽出得獎名單
+            function renderWinners() {
+                const winners = getWinnersData();
+                document.getElementById('winner-total-count').textContent = winners.length;
+                const container = document.getElementById('winners-list');
+
+                if (winners.length === 0) {
+                    container.innerHTML = `<p class="text-xs text-slate-400 col-span-full py-4 text-center bg-ice-50 border border-dashed border-royal/15">尚未抽出得獎者，請選擇獎品後點擊「一鍵隨機抽獎」。</p>`;
+                    return;
+                }
+
+                container.innerHTML = winners.map((w, idx) => `
+                    <div class="p-3.5 bg-ice-50 border border-royal/25 rounded-sm flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="inline-flex items-center gap-1.5 text-[11px] font-serif font-bold text-royal mb-1">
+                                <span>✦ ${w.prize}</span>
+                                <span class="text-slate-400 font-mono font-normal">#${idx + 1}</span>
+                            </div>
+                            <div class="text-sm font-bold text-slate-900 truncate">${w.twitch}</div>
+                            <div class="text-[11px] text-slate-500 truncate">${w.email}</div>
+                            <div class="text-[10px] text-royal/75 mt-1 font-mono">${w.code} ｜ ${w.styleTitle}</div>
+                        </div>
+                        <span class="px-2 py-0.5 text-[10px] bg-royal text-white rounded-sm shrink-0">中獎</span>
+                    </div>
+                `).join('');
+            }
+
+            // 一鍵隨機抽獎按鈕邏輯（含滾動動畫）
+            const drawStatusMsg = document.getElementById('draw-status-msg');
+            const rollingBox = document.getElementById('draw-rolling-box');
+            const rollingName = document.getElementById('draw-rolling-name');
+
+            document.getElementById('run-draw-btn').addEventListener('click', () => {
+                if (isDrawing) return;
+
+                const poolStyle = document.getElementById('draw-pool-select').value;
+                const prizeName = prizeSelect.value;
+                const drawCount = Math.max(1, parseInt(drawCountInput.value, 10) || 1);
+                const excludeWinners = document.getElementById('draw-exclude-winners').checked;
+
+                const allVotes = getVotesData();
+                const currentWinners = getWinnersData();
+                const winnerCodes = new Set(currentWinners.map(w => w.code));
+
+                let pool = allVotes.filter(v => poolStyle === 'ALL' || v.styleId === poolStyle);
+                if (excludeWinners) {
+                    pool = pool.filter(v => !winnerCodes.has(v.code));
+                }
+
+                if (pool.length === 0) {
+                    drawStatusMsg.textContent = '目前抽獎池內沒有可抽出的參加者。';
+                    return;
+                }
+
+                const actualCount = Math.min(drawCount, pool.length);
+                isDrawing = true;
+                drawStatusMsg.textContent = '';
+                rollingBox.classList.remove('hidden');
+
+                let ticks = 0;
+                const maxTicks = 18;
+                const timer = setInterval(() => {
+                    const randPick = pool[Math.floor(Math.random() * pool.length)];
+                    rollingName.textContent = randPick.twitch;
+                    ticks++;
+
+                    if (ticks >= maxTicks) {
+                        clearInterval(timer);
+                        // 洗牌抽出 actualCount 位
+                        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+                        const picked = shuffled.slice(0, actualCount);
+                        const newEntries = picked.map(p => ({
+                            prize: prizeName,
+                            twitch: p.twitch,
+                            email: p.email,
+                            code: p.code,
+                            styleTitle: p.styleTitle
+                        }));
+
+                        saveWinnersData([...currentWinners, ...newEntries]);
+                        rollingBox.classList.add('hidden');
+                        renderWinners();
+                        drawStatusMsg.textContent = `已成功抽出 ${actualCount} 位「${prizeName}」得獎者！`;
+                        isDrawing = false;
+                    }
+                }, 70);
+            });
+
+            // 一鍵複製得獎名單文字 (使用 document.execCommand('copy'))
+            document.getElementById('copy-winners-btn').addEventListener('click', () => {
+                const winners = getWinnersData();
+                if (winners.length === 0) {
+                    drawStatusMsg.textContent = '目前尚無得獎名單可複製。';
+                    return;
+                }
+                const text = winners.map((w, i) =>
+                    `${i + 1}. [${w.prize}] ${w.twitch} (${w.code} / ${w.styleTitle})`
+                ).join('\n');
+
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    drawStatusMsg.textContent = '已複製得獎名單到剪貼簿！';
+                } catch {
+                    drawStatusMsg.textContent = '複製失敗，請手動選取。';
+                }
+                document.body.removeChild(textarea);
+            });
+
+            // 清空重置抽獎結果
+            document.getElementById('clear-winners-btn').addEventListener('click', () => {
+                saveWinnersData([]);
+                renderWinners();
+                drawStatusMsg.textContent = '已清空抽獎紀錄。';
+            });
+        });
+    </script>
+</body>
+</html>
